@@ -81,7 +81,7 @@
      LEAD FORM
      API: { name, phone, age (1–120), problem (≤3000) }
      --------------------------------------------------------- */
-  const LEAD_API_URL = "https://staging.calora.uz/api/leads/consultation";
+  const LEAD_API_URL = "https://calora.uz/api/leads/consultation";
   const PRODUCT = "Prostamiks for Men";
 
   async function sendLead(payload) {
