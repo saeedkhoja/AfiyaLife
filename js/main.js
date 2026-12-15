@@ -6,8 +6,34 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  // Meta Pixel ulansa, hodisalar avtomatik yuboriladi
-  const track = (event, data) => { try { window.fbq && window.fbq("track", event, data); } catch (_) {} };
+  /* ---------- Meta Pixel: lead voronkasi ----------
+     PageView        — sahifa ochildi (index.html)
+     ViewContent     — forma ekranda ko'rindi
+     InitiateCheckout— "Ma'lumot olish" tugmasi bosildi (qaysi tugma: cta)
+     FormStart       — formaga yozishni boshladi (custom)
+     FormInvalid     — yuborishda xato maydonlar bor (custom)
+     Lead            — ariza CRM'ga muvaffaqiyatli tushdi
+     LeadFailed      — ariza yuborilmadi, server xatosi (custom)
+     Contact         — telefon raqamiga bosildi
+     Sog'liqqa oid javoblar (chiplar), ism va telefon Pixelga yuborilmaydi. */
+  const PRODUCT = "Prostamiks for Men";
+  const BASE = { content_name: PRODUCT, content_type: "product" };
+  const send = (method, event, data, opts) => {
+    try { window.fbq && window.fbq(method, event, { ...BASE, ...data }, opts); } catch (_) {}
+  };
+  const track = (event, data, opts) => send("track", event, data, opts);
+  const trackCustom = (event, data, opts) => send("trackCustom", event, data, opts);
+  const fired = new Set();
+  const once = (key, fn) => { if (!fired.has(key)) { fired.add(key); fn(); } };
+  const newEventId = (p) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+  // telefon raqamiga bosish → Contact
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="tel:"]');
+    if (!a) return;
+    const where = a.closest("header") ? "header" : a.closest("footer") ? "footer" : a.closest("form") ? "form" : "page";
+    track("Contact", { method: "phone", location: where });
+  });
 
   /* ---------- header shadow ---------- */
   const header = $("#header");
@@ -38,8 +64,18 @@
     history.replaceState(null, "", "#order");
     orderCard.classList.remove("is-highlight");
     setTimeout(() => orderCard.classList.add("is-highlight"), 500);
-    track("InitiateCheckout", { content_name: "Prostamiks for Men" });
+    once("initiate", () => track("InitiateCheckout", { cta: a.dataset.cta || "link" }));
   }));
+
+  // forma ekranda ko'rindi → ViewContent (bir marta)
+  if ("IntersectionObserver" in window) {
+    const vio = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      once("view", () => track("ViewContent", { section: "lead_form" }));
+      vio.disconnect();
+    }, { threshold: 0.4 });
+    vio.observe(orderCard);
+  }
 
   /* ---------- sticky bottom CTA ---------- */
   const sticky = $("#stickyCta");
@@ -82,7 +118,6 @@
      API: { name, phone, age (1–120), problem (≤3000) }
      --------------------------------------------------------- */
   const LEAD_API_URL = "https://calora.uz/api/leads/consultation";
-  const PRODUCT = "Prostamiks for Men";
 
   async function sendLead(payload) {
     const res = await fetch(LEAD_API_URL, {
@@ -106,6 +141,9 @@
   const otherChip = $("[data-other]", form);
   const fieldBox = (key) => $(`[data-field="${key}"]`, form);
   const setError = (key, on) => fieldBox(key).classList.toggle("has-error", on);
+
+  // formaga birinchi marta yozishni boshlash → FormStart (bir marta)
+  form.addEventListener("focusin", () => once("formStart", () => trackCustom("FormStart")));
 
   chips.forEach((chip) => chip.addEventListener("click", () => {
     const on = chip.getAttribute("aria-pressed") !== "true";
@@ -151,7 +189,7 @@
       name: nameInput.value.trim().slice(0, 100),
       phone: "+" + phone.value.replace(/\D/g, ""),
       age: parseInt(ageInput.value, 10),
-      problem: (picked.length ? picked.join(", ") : `Buyurtma: ${PRODUCT}`).slice(0, 3000),
+      problem: (picked.length ? picked.join(", ") : `Ma'lumot so'radi: ${PRODUCT}`).slice(0, 3000),
     };
   }
 
@@ -175,7 +213,12 @@
     e.preventDefault();
     if (form.classList.contains("is-sending")) return;
     const data = collect();
-    if (!validate(data)) { toast("Iltimos, qizil maydonlarni to'ldiring"); return; }
+    if (!validate(data)) {
+      const bad = ["name", "age", "phone"].filter((k) => fieldBox(k).classList.contains("has-error"));
+      trackCustom("FormInvalid", { fields: bad.join(",") });
+      toast("Iltimos, qizil maydonlarni to'ldiring");
+      return;
+    }
 
     fail.hidden = true;
     form.classList.add("is-sending");
@@ -186,9 +229,11 @@
       formBody.hidden = true;
       success.hidden = false;
       orderCard.scrollIntoView({ behavior: "smooth", block: "start" });
-      track("Lead", { content_name: PRODUCT });
+      // eventID — keyinchalik Conversions API ulansa, takrorlanishni oldini oladi
+      track("Lead", { lead_source: "landing_form", age_group: data.age < 35 ? "18-34" : data.age < 50 ? "35-49" : "50+" }, { eventID: newEventId("lead") });
     } catch (err) {
       console.error("[AfiyaLife] lead yuborilmadi:", err);
+      trackCustom("LeadFailed", { reason: String(err && err.message || err).slice(0, 80) });
       fail.hidden = false;
       fail.scrollIntoView({ behavior: "smooth", block: "center" });
     } finally {
