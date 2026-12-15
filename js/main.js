@@ -38,7 +38,7 @@
     history.replaceState(null, "", "#order");
     orderCard.classList.remove("is-highlight");
     setTimeout(() => orderCard.classList.add("is-highlight"), 500);
-    track("InitiateCheckout", { content_name: "Prostamiks for Men", value: 650000, currency: "UZS" });
+    track("InitiateCheckout", { content_name: "Prostamiks for Men" });
   }));
 
   /* ---------- sticky bottom CTA ---------- */
@@ -186,7 +186,7 @@
       formBody.hidden = true;
       success.hidden = false;
       orderCard.scrollIntoView({ behavior: "smooth", block: "start" });
-      track("Lead", { content_name: PRODUCT, value: 650000, currency: "UZS" });
+      track("Lead", { content_name: PRODUCT });
     } catch (err) {
       console.error("[AfiyaLife] lead yuborilmadi:", err);
       fail.hidden = false;
