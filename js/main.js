@@ -15,7 +15,7 @@
      Lead            — ariza CRM'ga muvaffaqiyatli tushdi
      LeadFailed      — ariza yuborilmadi, server xatosi (custom)
      Contact         — telefon raqamiga bosildi
-     Sog'liqqa oid javoblar (chiplar), ism va telefon Pixelga yuborilmaydi. */
+     Ism va telefon Pixelga yuborilmaydi. */
   const PRODUCT = "Prostamiks for Men";
   const BASE = { content_name: PRODUCT, content_type: "product" };
   const send = (method, event, data, opts) => {
@@ -42,7 +42,7 @@
   onScroll();
 
   /* ---------- reveal on scroll ---------- */
-  const anims = $$(".anim").filter((el) => !el.closest(".hero"));
+  const anims = $$(".anim");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
@@ -77,24 +77,14 @@
     vio.observe(orderCard);
   }
 
-  /* ---------- sticky bottom CTA ---------- */
+  /* ---------- sticky bottom CTA: forma ekrandan chiqqanda ---------- */
   const sticky = $("#stickyCta");
-  const heroCta = $(".hero__cta");
-  const orderSec = $("#order");
-  let heroCtaVisible = true;
-  let orderVisible = false;
-  const updateSticky = () => {
-    const show = !heroCtaVisible && !orderVisible;
-    sticky.classList.toggle("is-visible", show);
-    sticky.inert = !show;
-  };
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => {
-      // CTA hali pastda bo'lsa ham "ko'rinadi" deb hisoblaymiz
-      heroCtaVisible = e.isIntersecting || e.boundingClientRect.top > 0;
-      updateSticky();
-    }).observe(heroCta);
-    new IntersectionObserver(([e]) => { orderVisible = e.isIntersecting; updateSticky(); }, { threshold: 0.04 }).observe(orderSec);
+      const show = !e.isIntersecting;
+      sticky.classList.toggle("is-visible", show);
+      sticky.inert = !show;
+    }, { threshold: 0 }).observe(orderCard);
   }
 
   /* ---------- FAQ: one open at a time ---------- */
@@ -114,9 +104,12 @@
   }
 
   /* ---------------------------------------------------------
-     LEAD FORM
-     API: { name, phone, age (1–120), problem (≤3000) }
+     LEAD FORM — faqat ism + telefon
+     API: { name, phone, age (1–120, majburiy), problem (majburiy, ≤3000) }
+     Formada yosh so'ralmaydi, lekin API Age'siz qabul qilmaydi →
+     AGE_NOT_ASKED yuboriladi (CRM'da "1" = yosh so'ralmagan).
      --------------------------------------------------------- */
+  const AGE_NOT_ASKED = 1;
   const LEAD_API_URL = "https://calora.uz/api/leads/consultation";
 
   async function sendLead(payload) {
@@ -136,23 +129,12 @@
   const formBody = $(".form-body", form);
   const success = $(".form-success", form);
   const fail = $(".form-fail", form);
-  const { name: nameInput, phone, age: ageInput, problemText } = form.elements;
-  const chips = $$(".chip", form);
-  const otherChip = $("[data-other]", form);
+  const { name: nameInput, phone } = form.elements;
   const fieldBox = (key) => $(`[data-field="${key}"]`, form);
   const setError = (key, on) => fieldBox(key).classList.toggle("has-error", on);
 
   // formaga birinchi marta yozishni boshlash → FormStart (bir marta)
   form.addEventListener("focusin", () => once("formStart", () => trackCustom("FormStart")));
-
-  chips.forEach((chip) => chip.addEventListener("click", () => {
-    const on = chip.getAttribute("aria-pressed") !== "true";
-    chip.setAttribute("aria-pressed", String(on));
-    if (chip === otherChip) {
-      problemText.hidden = !on;
-      if (on) problemText.focus();
-    }
-  }));
 
   // phone mask: +998 90 123 45 67 (prefix is kept)
   const formatPhone = () => {
@@ -168,39 +150,26 @@
     requestAnimationFrame(() => phone.setSelectionRange(phone.value.length, phone.value.length));
   });
 
-  ageInput.addEventListener("input", () => {
-    ageInput.value = ageInput.value.replace(/\D/g, "").slice(0, 2);
-    setError("age", false);
-    if (ageInput.value.length === 2) phone.focus();
-  });
   nameInput.addEventListener("input", () => setError("name", false));
-
-  // Enter → next field instead of an early submit
-  nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ageInput.focus(); } });
-  ageInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); phone.focus(); } });
+  // Enter → telefon maydoniga o'tish
+  nameInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); phone.focus(); } });
 
   function collect() {
-    const picked = chips
-      .filter((c) => c !== otherChip && c.getAttribute("aria-pressed") === "true")
-      .map((c) => c.dataset.value);
-    const other = otherChip.getAttribute("aria-pressed") === "true" ? problemText.value.trim() : "";
-    if (other) picked.push(other);
     return {
       name: nameInput.value.trim().slice(0, 100),
       phone: "+" + phone.value.replace(/\D/g, ""),
-      age: parseInt(ageInput.value, 10),
-      problem: (picked.length ? picked.join(", ") : `Ma'lumot so'radi: ${PRODUCT}`).slice(0, 3000),
+      age: AGE_NOT_ASKED,
+      problem: `Bepul maslahat so'radi: ${PRODUCT} (landing, yosh so'ralmagan)`,
     };
   }
 
   function validate(d) {
     const errors = {
       name: d.name.length < 2,
-      age: !(d.age >= 18 && d.age <= 99),
       phone: !/^\+998\d{9}$/.test(d.phone),
     };
     Object.entries(errors).forEach(([k, v]) => setError(k, v));
-    const first = ["name", "age", "phone"].find((k) => errors[k]);
+    const first = ["name", "phone"].find((k) => errors[k]);
     if (first) {
       const input = $("input", fieldBox(first));
       input.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -214,7 +183,7 @@
     if (form.classList.contains("is-sending")) return;
     const data = collect();
     if (!validate(data)) {
-      const bad = ["name", "age", "phone"].filter((k) => fieldBox(k).classList.contains("has-error"));
+      const bad = ["name", "phone"].filter((k) => fieldBox(k).classList.contains("has-error"));
       trackCustom("FormInvalid", { fields: bad.join(",") });
       toast("Iltimos, qizil maydonlarni to'ldiring");
       return;
@@ -230,7 +199,7 @@
       success.hidden = false;
       orderCard.scrollIntoView({ behavior: "smooth", block: "start" });
       // eventID — keyinchalik Conversions API ulansa, takrorlanishni oldini oladi
-      track("Lead", { lead_source: "landing_form", age_group: data.age < 35 ? "18-34" : data.age < 50 ? "35-49" : "50+" }, { eventID: newEventId("lead") });
+      track("Lead", { lead_source: "landing_form" }, { eventID: newEventId("lead") });
     } catch (err) {
       console.error("[AfiyaLife] lead yuborilmadi:", err);
       trackCustom("LeadFailed", { reason: String(err && err.message || err).slice(0, 80) });
@@ -243,8 +212,6 @@
 
   $("[data-reset]", form).addEventListener("click", () => {
     form.reset();
-    chips.forEach((c) => c.setAttribute("aria-pressed", "false"));
-    problemText.hidden = true;
     phone.value = "+998 ";
     success.hidden = true;
     formBody.hidden = false;

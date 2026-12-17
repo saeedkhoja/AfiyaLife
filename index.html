@@ -14,11 +14,10 @@
   <meta property="og:description" content="Jinsiy quvvat, kuch va energiya uchun tabiiy kompleks. Bepul konsultatsiya." />
   <meta property="og:image" content="https://afiyalife.vercel.app/assets/product-prostamiks.jpg" />
   <link rel="icon" type="image/png" href="assets/logo-mark.png" />
-  <link rel="preload" as="image" href="assets/product-prostamiks.jpg" fetchpriority="high" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=26" />
   <script>document.documentElement.classList.add("js");</script>
 
   <!-- Meta Pixel Code -->
@@ -72,51 +71,65 @@
         <a class="header__call" href="tel:+998997669933" aria-label="Qo'ng'iroq qilish">
           <svg class="i"><use href="#i-phone"/></svg><span>+998 99 766 99 33</span>
         </a>
-        <a class="btn btn--primary btn--sm" href="#order" data-cta="header">Ma'lumot olish</a>
       </div>
     </div>
   </header>
 
   <main id="top">
 
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <div class="hero__bg" aria-hidden="true"><span class="orb orb--1"></span><span class="orb orb--2"></span></div>
-      <div class="container hero__grid">
-        <p class="hero__eyebrow anim"><svg class="i"><use href="#i-star"/></svg> Prostamiks for Men</p>
-        <h1 class="hero__title anim" style="--d:1">Haqiqiy erkaklar <em>tanlovi</em></h1>
-        <p class="hero__lead anim" style="--d:2"><b>Jinsiy quvvat, kuch va energiyani</b> tabiiy yo'l bilan oshirishga yordam beradigan erkaklar kompleksi. Prostata salomatligini ham qo'llab-quvvatlaydi.</p>
-
-        <figure class="hero__media anim" style="--d:2">
-          <div class="product-frame">
-            <img src="assets/product-prostamiks.jpg" alt="Prostamiks for Men — 90 kapsula, 500 mg" width="640" height="640" fetchpriority="high" />
+    <!-- ============ HERO = LEAD FORM (birinchi ekranda) ============ -->
+    <section class="lead" id="order">
+      <div class="container">
+        <div class="lead__card" id="orderCard">
+          <div class="lead__head">
+            <img src="assets/product-prostamiks.jpg" alt="Prostamiks for Men" width="76" height="76" fetchpriority="high" />
+            <div>
+              <p class="lead__tag">Prostamiks for Men</p>
+              <h1>Ariza qoldiring — <em>bepul maslahat</em> beramiz</h1>
+            </div>
           </div>
-          <i class="sparkle sparkle--1" aria-hidden="true">✦</i>
-          <i class="sparkle sparkle--2" aria-hidden="true">✦</i>
-          <i class="sparkle sparkle--3" aria-hidden="true">✦</i>
-        </figure>
+          <p class="lead__sub">Operatorimiz qo'ng'iroq qilib, barcha savollaringizga javob beradi.</p>
 
-        <div class="hero__info anim" style="--d:3">
-          <ul class="ticks">
-            <li>Jinsiy quvvat</li>
-            <li>Kuch va energiya</li>
-            <li>Prostata salomatligi</li>
-          </ul>
-          <div class="price">
-            <small>Hoziroq</small>
-            <strong class="price__ask">Bepul maslahat</strong>
-            <em>Raqam qoldiring — qo'ng'iroq qilamiz</em>
-          </div>
+          <form id="leadForm" novalidate>
+            <div class="form-body">
+              <label class="field" data-field="name">
+                <span>Ismingiz</span>
+                <input type="text" name="name" placeholder="Ismingiz" maxlength="100" required autocomplete="name" enterkeyhint="next" />
+                <em class="field__err">Ismingizni yozing</em>
+              </label>
+
+              <label class="field" data-field="phone">
+                <span>Telefon raqamingiz</span>
+                <input type="tel" name="phone" value="+998 " placeholder="+998 __ ___ __ __" required autocomplete="tel" inputmode="tel" enterkeyhint="send" />
+                <em class="field__err">Raqamni to'liq kiriting</em>
+              </label>
+
+              <button type="submit" class="btn btn--primary btn--xl btn--pulse" id="leadSubmit">
+                <span class="btn__label">Ariza qoldirish</span>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <p class="form-note"><svg class="i"><use href="#i-lock"/></svg> Bepul. Majburiyat yo'q. Raqamingiz sir saqlanadi.</p>
+
+              <div class="form-fail" hidden>
+                <b>Arizani yuborib bo'lmadi</b>
+                <p>Internetni tekshirib, qayta urinib ko'ring yoki hoziroq qo'ng'iroq qiling:</p>
+                <div class="form-fail__phones">
+                  <a href="tel:+998997669933"><svg class="i"><use href="#i-phone"/></svg>+998 99 766 99 33</a>
+                  <a href="tel:+998935651767"><svg class="i"><use href="#i-phone"/></svg>+998 93 565 17 67</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-success" hidden>
+              <span class="form-success__icon"><svg class="i"><use href="#i-check"/></svg></span>
+              <h3>Rahmat, <span data-success-name></span>!</h3>
+              <p>Arizangiz qabul qilindi. Operatorimiz tez orada <b data-success-phone></b> raqamiga qo'ng'iroq qiladi.</p>
+              <button type="button" class="link-btn" data-reset>Yana ariza qoldirish</button>
+            </div>
+          </form>
         </div>
 
-        <div class="hero__cta anim" style="--d:4">
-          <a href="#order" class="btn btn--primary btn--xl btn--pulse" data-cta="hero">
-            <span>Bepul ma'lumot olish</span><svg class="i"><use href="#i-arrow"/></svg>
-          </a>
-          <p class="hero__note"><svg class="i"><use href="#i-lock"/></svg> Hech qanday majburiyat yo'q — operator faqat savollaringizga javob beradi</p>
-        </div>
-
-        <ul class="trust anim" style="--d:5">
+        <ul class="trust">
           <li><svg class="i"><use href="#i-leaf"/></svg>Tabiiy tarkib</li>
           <li><svg class="i"><use href="#i-phone"/></svg>Bepul maslahat</li>
           <li><svg class="i"><use href="#i-truck"/></svg>Tez yetkazish</li>
@@ -138,7 +151,7 @@
           <li class="pain anim" style="--d:3"><span class="pain__icon"><svg class="i"><use href="#i-sad"/></svg></span><div><b>O'zingizga ishonch pasaygan</b><p>Bu kayfiyat va oilaviy hayotga ham ta'sir qiladi.</p></div></li>
         </ul>
         <p class="pains__answer anim">Bularni e'tiborsiz qoldirmang. <b>Prostamiks</b> — aynan shu holatlar uchun tanlangan tabiiy kompleks.</p>
-        <div class="center anim"><a href="#order" class="btn btn--primary btn--lg" data-cta="pains"><span>Menga ham kerak</span><svg class="i"><use href="#i-arrow"/></svg></a></div>
+        <div class="center anim"><a href="#order" class="btn btn--primary btn--lg" data-cta="pains"><span>Ariza qoldirish</span><svg class="i"><use href="#i-arrow"/></svg></a></div>
       </div>
     </section>
 
@@ -159,105 +172,7 @@
           <img src="assets/product-prostamiks.jpg" alt="" width="64" height="64" loading="lazy" />
           <div><b>Prostamiks for Men</b><span>90 kapsula · 500 mg</span></div>
         </div>
-        <a href="#order" class="btn btn--light btn--xl anim" data-cta="benefits"><span>Bepul ma'lumot olish</span><svg class="i"><use href="#i-arrow"/></svg></a>
-      </div>
-    </section>
-
-    <!-- ============ STEPS ============ -->
-    <section class="section steps">
-      <div class="container">
-        <div class="section-head anim">
-          <p class="kicker">Juda oson</p>
-          <h2>Ma'lumot olish <em>3 qadamda</em></h2>
-        </div>
-        <ol class="steps__list">
-          <li class="step anim"><span class="step__num">1</span><div><b>Raqam qoldiring</b><p>Ism va raqamingizni yozing — 30 soniya vaqt oladi.</p></div></li>
-          <li class="step anim" style="--d:1"><span class="step__num">2</span><div><b>Operator qo'ng'iroq qiladi</b><p>Mahsulot haqida batafsil gapirib, savollaringizga javob beradi.</p></div></li>
-          <li class="step anim" style="--d:2"><span class="step__num">3</span><div><b>Qarorni o'zingiz qilasiz</b><p>Ma'qul bo'lsa — operator orqali buyurtma berasiz. Majburiyat yo'q.</p></div></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ============ ORDER ============ -->
-    <section class="section order" id="order">
-      <div class="container">
-        <div class="order__card anim" id="orderCard">
-          <div class="order__head">
-            <p class="kicker">Bepul ma'lumot</p>
-            <h2>Raqamingizni <em>qoldiring</em></h2>
-            <p>Operatorimiz qo'ng'iroq qilib, mahsulot haqida batafsil ma'lumot beradi va savollaringizga javob beradi. Hech narsaga majbur emassiz.</p>
-          </div>
-
-          <div class="order__product">
-            <img src="assets/product-prostamiks.jpg" alt="" width="60" height="60" loading="lazy" />
-            <div><b>Prostamiks for Men</b><span>90 kapsula · 500 mg</span></div>
-            <strong class="order__free">Bepul konsultatsiya</strong>
-          </div>
-
-          <form id="leadForm" novalidate>
-            <div class="form-body">
-              <div class="field-row">
-                <label class="field" data-field="name">
-                  <span>Ismingiz</span>
-                  <input type="text" name="name" placeholder="Masalan, Aziz" maxlength="100" required autocomplete="given-name" enterkeyhint="next" />
-                  <em class="field__err">Ismingizni yozing</em>
-                </label>
-                <label class="field" data-field="age">
-                  <span>Yoshingiz</span>
-                  <input type="text" name="age" placeholder="35" maxlength="2" required inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" />
-                  <em class="field__err">18+</em>
-                </label>
-              </div>
-
-              <label class="field" data-field="phone">
-                <span>Telefon raqamingiz</span>
-                <input type="tel" name="phone" value="+998 " placeholder="+998 __ ___ __ __" required autocomplete="tel" inputmode="tel" enterkeyhint="done" />
-                <em class="field__err">Raqamni to'liq kiriting</em>
-              </label>
-
-              <fieldset class="pick" data-field="problem">
-                <legend>Nima bezovta qilyapti? <small>ixtiyoriy</small></legend>
-                <div class="chips" role="group" aria-label="Muammoni tanlang">
-                  <button type="button" class="chip" aria-pressed="false" data-value="Erkaklik kuchi pasaygan">Erkaklik kuchi</button>
-                  <button type="button" class="chip" aria-pressed="false" data-value="Prostata muammolari">Prostata</button>
-                  <button type="button" class="chip" aria-pressed="false" data-value="Tez-tez siydik ajralishi">Tez-tez siyish</button>
-                  <button type="button" class="chip" aria-pressed="false" data-value="Charchoq va holsizlik">Charchoq</button>
-                  <button type="button" class="chip" aria-pressed="false" data-value="Maslahat kerak">Maslahat kerak</button>
-                  <button type="button" class="chip chip--other" aria-pressed="false" data-other>Boshqa</button>
-                </div>
-                <textarea name="problemText" rows="2" maxlength="300" placeholder="Qisqacha yozing…" hidden></textarea>
-              </fieldset>
-
-              <button type="submit" class="btn btn--primary btn--xl" id="leadSubmit">
-                <span class="btn__label">Bepul ma'lumot olish</span>
-                <span class="btn__spinner" aria-hidden="true"></span>
-              </button>
-              <p class="form-note"><svg class="i"><use href="#i-lock"/></svg> Majburiyat yo'q. Ma'lumotlaringiz sir saqlanadi.</p>
-
-              <div class="form-fail" hidden>
-                <b>Arizani yuborib bo'lmadi</b>
-                <p>Internetni tekshirib, qayta urinib ko'ring yoki hoziroq qo'ng'iroq qiling:</p>
-                <div class="form-fail__phones">
-                  <a href="tel:+998997669933"><svg class="i"><use href="#i-phone"/></svg>+998 99 766 99 33</a>
-                  <a href="tel:+998935651767"><svg class="i"><use href="#i-phone"/></svg>+998 93 565 17 67</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-success" hidden>
-              <span class="form-success__icon"><svg class="i"><use href="#i-check"/></svg></span>
-              <h3>Rahmat, <span data-success-name></span>!</h3>
-              <p>Arizangiz qabul qilindi. Operatorimiz tez orada <b data-success-phone></b> raqamiga qo'ng'iroq qilib, batafsil ma'lumot beradi.</p>
-              <button type="button" class="link-btn" data-reset>Yana ariza qoldirish</button>
-            </div>
-          </form>
-
-          <div class="order__call">
-            <span>Yoki hoziroq qo'ng'iroq qiling</span>
-            <a href="tel:+998997669933"><svg class="i"><use href="#i-phone"/></svg>+998 99 766 99 33</a>
-            <a href="tel:+998935651767"><svg class="i"><use href="#i-phone"/></svg>+998 93 565 17 67</a>
-          </div>
-        </div>
+        <a href="#order" class="btn btn--light btn--xl anim" data-cta="benefits"><span>Ariza qoldirish</span><svg class="i"><use href="#i-arrow"/></svg></a>
       </div>
     </section>
 
@@ -274,7 +189,7 @@
           <details class="anim"><summary>Bu dori vositasimi?</summary><p>Yo'q. Prostamiks — biologik faol qo'shimcha (BAD), dori vositasi emas. 18 yoshdan katta erkaklar uchun.</p></details>
           <details class="anim"><summary>Kimlarga tavsiya etilmaydi?</summary><p>18 yoshgacha bo'lganlarga. Surunkali kasalligingiz bo'lsa yoki doimiy dori ichayotgan bo'lsangiz, avval shifokor bilan maslahatlashing.</p></details>
         </div>
-        <div class="center anim"><a href="#order" class="btn btn--primary btn--lg" data-cta="faq"><span>Bepul ma'lumot olish</span><svg class="i"><use href="#i-arrow"/></svg></a></div>
+        <div class="center anim"><a href="#order" class="btn btn--primary btn--lg" data-cta="faq"><span>Ariza qoldirish</span><svg class="i"><use href="#i-arrow"/></svg></a></div>
       </div>
     </section>
   </main>
@@ -298,11 +213,11 @@
   <!-- ============ STICKY CTA (mobile) ============ -->
   <div class="sticky-cta" id="stickyCta" inert>
     <div class="sticky-cta__price"><small>Prostamiks for Men</small><strong>Bepul maslahat</strong></div>
-    <a href="#order" class="btn btn--primary" data-cta="sticky"><span>Ma'lumot olish</span></a>
+    <a href="#order" class="btn btn--primary" data-cta="sticky"><span>Ariza qoldirish</span></a>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/main.js?v=26" defer></script>
+  <script src="js/main.js?v=27" defer></script>
 </body>
 </html>
